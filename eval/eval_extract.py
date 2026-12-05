@@ -85,8 +85,9 @@ def score_one(pred: Receipt | None, gt: dict) -> dict[str, bool]:
 
 
 # ──────────────────────────────────────────────────────────────
-def run_once(mode: str, overrides: dict, only: str | None = None) -> dict:
-    with open(GT_PATH, encoding="utf-8") as f:
+def run_once(mode: str, overrides: dict, only: str | None = None,
+             samples_dir: Path = SAMPLES_DIR) -> dict:
+    with open(samples_dir / "ground_truth.json", encoding="utf-8") as f:
         truth = json.load(f)
 
     extractor = get_extractor(mode, **overrides)
@@ -100,9 +101,9 @@ def run_once(mode: str, overrides: dict, only: str | None = None) -> dict:
     for name, gt in truth.items():
         if only and only not in name:
             continue
-        path = SAMPLES_DIR / name
+        path = samples_dir / name
         if not path.exists():
-            print(f"  건너뜀(파일 없음): {name}  -> samples/make_samples.py 를 먼저 실행하세요")
+            print(f"  건너뜀(파일 없음): {name}")
             continue
 
         pages = load_pages_from_path(str(path))
@@ -131,6 +132,7 @@ def run_once(mode: str, overrides: dict, only: str | None = None) -> dict:
     return {
         "mode": mode,
         "model": extractor.model,
+        "sample_set": samples_dir.name if samples_dir != SAMPLES_DIR else "easy",
         "n_files": len(per_file),
         "overall_accuracy": sum(r["accuracy"] for r in per_file) / n,
         "by_field": by_field,
@@ -144,7 +146,7 @@ def print_report(runs: list[dict]) -> None:
     print("\n" + "=" * 62)
     r0 = runs[0]
     print(f"엔진: {r0['mode']}" + (f" / {r0['model']}" if r0["model"] else ""))
-    print(f"샘플: {r0['n_files']}건 · 반복: {len(runs)}회")
+    print(f"샘플: {r0['n_files']}건 ({r0.get('sample_set', 'easy')}) · 반복: {len(runs)}회")
     print("-" * 62)
     print(f"{'필드':<20}{'정확도':>10}")
     for f in FIELDS:
@@ -168,12 +170,16 @@ def main() -> None:
     ap.add_argument("--repeat", type=int, default=1, help="반복 횟수 (결과 흔들림 확인)")
     ap.add_argument("--only", default=None, help="파일 이름에 이 글자가 든 샘플만")
     ap.add_argument("--error-rate", type=float, default=None, help="mock 전용")
+    ap.add_argument("--dir", default=None,
+                    help="샘플 하위 폴더 (예: hard). 기본은 samples/ 전체")
     ap.add_argument("--save", action="store_true", help="eval/results/ 에 JSON 저장")
     args = ap.parse_args()
 
-    if not GT_PATH.exists():
-        print("ground_truth.json 이 없습니다. 먼저 실행하세요:\n"
-              "  .venv\\Scripts\\python samples\\make_samples.py")
+    samples_dir = SAMPLES_DIR / args.dir if args.dir else SAMPLES_DIR
+    if not (samples_dir / "ground_truth.json").exists():
+        print(f"{samples_dir}/ground_truth.json 이 없습니다. 먼저 생성하세요:\n"
+              "  .venv/Scripts/python samples/make_samples.py   (기본 샘플)\n"
+              "  .venv/Scripts/python samples/make_hard.py      (어려운 샘플)")
         sys.exit(1)
 
     overrides = {}
@@ -186,14 +192,16 @@ def main() -> None:
     for i in range(args.repeat):
         print(f"\n[{i + 1}/{args.repeat}] 측정 시작")
         t0 = time.time()
-        runs.append(run_once(args.mode, overrides, only=args.only))
+        runs.append(run_once(args.mode, overrides, only=args.only,
+                             samples_dir=samples_dir))
         print(f"  소요 {time.time() - t0:.1f}초")
 
     print_report(runs)
 
     if args.save:
         RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-        tag = f"{runs[0]['mode']}_{(runs[0]['model'] or 'na').replace(':', '-')}"
+        tag = (f"{runs[0]['mode']}_{(runs[0]['model'] or 'na').replace(':', '-')}"
+               f"_{runs[0].get('sample_set', 'easy')}")
         out = RESULTS_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_{tag}.json"
         with open(out, "w", encoding="utf-8") as f:
             json.dump({"args": vars(args), "runs": runs}, f, ensure_ascii=False, indent=2)

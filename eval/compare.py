@@ -33,16 +33,21 @@ def load_all() -> list[dict]:
         if not runs:
             continue
         name = runs[0]["mode"] + (f":{runs[0]['model']}" if runs[0]["model"] else "")
+        sset = runs[0].get("sample_set", "easy")
         rows.append({
             "file": p.name,
             "engine": name,
+            "set": sset,
             "n": runs[0]["n_files"],
             "overall": statistics.mean(r["overall_accuracy"] for r in runs),
             "exact": statistics.mean(r["exact_match_rate"] for r in runs),
             "sec": statistics.mean(r["avg_sec"] for r in runs),
             "by_field": {f: statistics.mean(r["by_field"][f] for r in runs) for f in FIELDS},
         })
-    return rows
+    dedup = {}
+    for r in rows:                       # 같은 (엔진, 샘플셋)은 가장 나중 측정만 남긴다
+        dedup[(r["engine"], r["set"])] = r
+    return sorted(dedup.values(), key=lambda r: (r["set"], r["engine"]))
 
 
 def main() -> None:
@@ -56,10 +61,10 @@ def main() -> None:
               "  .venv/Scripts/python eval/eval_extract.py --mode mock --save")
         return
 
-    headers = ["엔진"] + [LABEL[f] for f in FIELDS] + ["전체", "완벽일치", "초/건"]
+    headers = ["엔진", "샘플"] + [LABEL[f] for f in FIELDS] + ["전체", "완벽일치", "초/건"]
 
     def cells(r: dict) -> list[str]:
-        return ([r["engine"]]
+        return ([r["engine"], r["set"]]
                 + [f"{r['by_field'][f] * 100:.0f}%" for f in FIELDS]
                 + [f"{r['overall'] * 100:.1f}%", f"{r['exact'] * 100:.0f}%",
                    f"{r['sec']:.2f}"])

@@ -1,0 +1,210 @@
+{
+  "receipt_01.jpg": {
+    "date": "2025-03-14",
+    "vendor": "다이소 강남점",
+    "total": 26400,
+    "tax": 2400,
+    "currency": "KRW",
+    "account_category": "사무용품비",
+    "items": [
+      {
+        "description": "A4 복사용지 500매",
+        "quantity": 2,
+        "unit_price": 9000,
+        "amount": 18000
+      },
+      {
+        "description": "검정 볼펜 12입",
+        "quantity": 1,
+        "unit_price": 6000,
+        "amount": 6000
+      }
+    ]
+  },
+  "receipt_02.jpg": {
+    "date": "2025-03-18",
+    "vendor": "스타벅스 역삼점",
+    "total": 16500,
+    "tax": 1500,
+    "currency": "KRW",
+    "account_category": "식비",
+    "items": [
+      {
+        "description": "아메리카노 Tall",
+        "quantity": 3,
+        "unit_price": 4500,
+        "amount": 13500
+      },
+      {
+        "description": "크루아상",
+        "quantity": 1,
+        "unit_price": 1500,
+        "amount": 1500
+      }
+    ]
+  },
+  "receipt_03.jpg": {
+    "date": "2025-04-02",
+    "vendor": "카카오T 블루",
+    "total": 23700,
+    "tax": 2155,
+    "currency": "KRW",
+    "account_category": "교통비",
+    "items": [
+      {
+        "description": "택시 이용요금 (강남->김포공항)",
+        "quantity": 1,
+        "unit_price": 23700,
+        "amount": 23700
+      }
+    ]
+  },
+  "receipt_04.jpg": {
+    "date": "2025-04-11",
+    "vendor": "GS25 테헤란로점",
+    "total": 28000,
+    "tax": 2545,
+    "currency": "KRW",
+    "account_category": "식비",
+    "items": [
+      {
+        "description": "도시락",
+        "quantity": 4,
+        "unit_price": 5500,
+        "amount": 22000
+      },
+      {
+        "description": "생수 500ml",
+        "quantity": 6,
+        "unit_price": 1000,
+        "amount": 6000
+      }
+    ]
+  },
+  "receipt_05.jpg": {
+    "date": "2025-04-30",
+    "vendor": "Amazon Web Services, Inc.",
+    "total": 318.42,
+    "tax": 23.59,
+    "currency": "USD",
+    "account_category": "소프트웨어/구독",
+    "items": [
+      {
+        "description": "Amazon EC2 - t3.medium",
+        "quantity": 1,
+        "unit_price": 212.16,
+        "amount": 212.16
+      },
+      {
+        "description": "Amazon S3 Storage",
+        "quantity": 1,
+        "unit_price": 82.67,
+        "amount": 82.67
+      }
+    ]
+  },
+  "receipt_06.jpg": {
+    "date": "2025-05-07",
+    "vendor": "Notion Labs, Inc.",
+    "total": 96.0,
+    "tax": 0,
+    "currency": "USD",
+    "account_category": "소프트웨어/구독",
+    "items": [
+      {
+        "description": "Notion Plus - Annual (8 seats)",
+        "quantity": 8,
+        "unit_price": 12.0,
+        "amount": 96.0
+      }
+    ]
+  },
+  "receipt_07.jpg": {
+    "date": "2025-05-20",
+    "vendor": "주식회사 한국오피스퍼니처",
+    "total": 1397000,
+    "tax": 127000,
+    "currency": "KRW",
+    "account_category": "IT장비",
+    "items": [
+      {
+        "description": "27인치 4K 모니터",
+        "quantity": 4,
+        "unit_price": 289000,
+        "amount": 1156000
+      },
+      {
+        "description": "모니터 암 거치대",
+        "quantity": 2,
+        "unit_price": 57000,
+        "amount": 114000
+      }
+    ]
+  },
+  "receipt_08.jpg": {
+    "date": "2025-06-03",
+    "vendor": "교보문고 광화문점",
+    "total": 68400,
+    "tax": 0,
+    "currency": "KRW",
+    "account_category": "교육훈련비",
+    "items": [
+      {
+        "description": "밑바닥부터 시작하는 딥러닝",
+        "quantity": 1,
+        "unit_price": 29700,
+        "amount": 29700
+      },
+      {
+        "description": "클린 코드",
+        "quantity": 1,
+        "unit_price": 38700,
+        "amount": 38700
+      }
+    ]
+  },
+  "invoice_09.jpg": {
+    "date": "2025-06-25",
+    "vendor": "KT 기업통신",
+    "total": 462000,
+    "tax": 42000,
+    "currency": "KRW",
+    "account_category": "통신비",
+    "items": [
+      {
+        "description": "기업 인터넷 500M (6월)",
+        "quantity": 1,
+        "unit_price": 220000,
+        "amount": 220000
+      },
+      {
+        "description": "사무실 대표번호 요금",
+        "quantity": 1,
+        "unit_price": 200000,
+        "amount": 200000
+      }
+    ]
+  },
+  "invoice_10.jpg": {
+    "date": "2025-07-08",
+    "vendor": "Apple Store Online",
+    "total": 2849.0,
+    "tax": 249.0,
+    "currency": "USD",
+    "account_category": "IT장비",
+    "items": [
+      {
+        "description": "MacBook Pro 14-inch M4",
+        "quantity": 1,
+        "unit_price": 2599.0,
+        "amount": 2599.0
+      },
+      {
+        "description": "AppleCare+ for Mac",
+        "quantity": 1,
+        "unit_price": 1.0,
+        "amount": 1.0
+      }
+    ]
+  }
+}
