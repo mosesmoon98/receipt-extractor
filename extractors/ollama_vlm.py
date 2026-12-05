@@ -27,15 +27,41 @@ from schema import ACCOUNT_CATEGORIES, JSON_TEMPLATE, Receipt
 #  - 계정과목 보기를 나열한다           -> 아무 단어나 만들어내지 못하게 한다
 PROMPT = f"""You are a meticulous accounting assistant. Read the receipt/invoice image and extract its data.
 
-Rules:
+GENERAL RULES
 - Output ONLY a single JSON object. No explanation, no markdown fences.
-- If a value is not visible in the image, use null. NEVER guess or invent numbers.
-- "date" must be YYYY-MM-DD. "total" and "tax" must be plain numbers (no commas, no currency symbols).
+- Copy numbers EXACTLY as printed. Never compute, derive or estimate a value.
+- If a value is not printed on the document, use null. A null is better than a wrong number.
+- "date" must be YYYY-MM-DD. Amounts must be plain numbers (no commas, no currency symbols).
 - "currency" must be an ISO code such as KRW, USD, EUR, JPY.
+- "confidence" is your own certainty from 0.0 to 1.0.
+
+WHO IS THE VENDOR  (read this carefully)
+- "vendor" is the party that ISSUED the document and RECEIVES the money:
+  the shop name at the top of a receipt, or the "FROM" / issuer block of an invoice.
+- It is NOT the customer. On an invoice, IGNORE the block labelled
+  "BILL TO", "SOLD TO", "SHIP TO", "Customer" or "고객". That is who PAYS.
+- Include the branch name if printed (e.g. "스타벅스 역삼점", not just "스타벅스").
+
+LINE ITEMS  (a very common mistake — read this carefully)
+- A line usually has columns: description, quantity, UNIT price, AMOUNT.
+- "unit_price" is the price of ONE unit. "amount" is the total for that line.
+- Many receipts print ONLY the amount column. In that case set unit_price to null —
+  do NOT copy the amount into unit_price, and do NOT multiply it by the quantity.
+- quantity x unit_price must equal amount. If that does not hold, you misread a column.
+
+TOTAL AND TAX
 - "total" is the final amount paid, including tax.
+- "tax" is the tax amount PRINTED on the document (부가세 / VAT / Tax).
+  If no tax line is printed, use null. Never calculate it from the total.
+- Sanity check before answering: the sum of the line amounts should equal either
+  the total, or the total minus the tax. If neither holds, re-read the numbers.
+
+ACCOUNT CATEGORY
 - "account_category" must be exactly one of:
   {", ".join(ACCOUNT_CATEGORIES)}
-- "confidence" is your own certainty from 0.0 to 1.0.
+- Cloud services, SaaS and software licences are 소프트웨어/구독, not IT장비.
+- Internet, phone and telecom bills are 통신비, not IT장비.
+- IT장비 is only for physical hardware (laptops, monitors, devices).
 - "notes" is one short Korean sentence explaining why you chose that account_category.
 
 Respond in exactly this shape:

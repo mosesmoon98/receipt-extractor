@@ -19,9 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT / "eval" / "results"
-FIELDS = ["date", "vendor", "total", "tax", "currency", "account_category", "items_count"]
+FIELDS = ["date", "vendor", "total", "tax", "currency", "account_category",
+          "items_count", "items_sum"]
 LABEL = {"date": "날짜", "vendor": "거래처", "total": "총액", "tax": "세액",
-         "currency": "통화", "account_category": "계정과목", "items_count": "항목수"}
+         "currency": "통화", "account_category": "계정과목",
+         "items_count": "항목수", "items_sum": "항목금액"}
 
 
 def load_all() -> list[dict]:
@@ -42,6 +44,8 @@ def load_all() -> list[dict]:
             "overall": statistics.mean(r["overall_accuracy"] for r in runs),
             "exact": statistics.mean(r["exact_match_rate"] for r in runs),
             "sec": statistics.mean(r["avg_sec"] for r in runs),
+            "catch": runs[0].get("validator", {}).get("recall"),
+            "fp": runs[0].get("validator", {}).get("n_false_positive"),
             "by_field": {f: statistics.mean(r["by_field"][f] for r in runs) for f in FIELDS},
         })
     dedup = {}
@@ -61,13 +65,15 @@ def main() -> None:
               "  .venv/Scripts/python eval/eval_extract.py --mode mock --save")
         return
 
-    headers = ["엔진", "샘플"] + [LABEL[f] for f in FIELDS] + ["전체", "완벽일치", "초/건"]
+    headers = ["엔진", "샘플"] + [LABEL[f] for f in FIELDS] + ["전체", "완벽일치", "초/건", "검산포착", "오탐"]
 
     def cells(r: dict) -> list[str]:
         return ([r["engine"], r["set"]]
                 + [f"{r['by_field'][f] * 100:.0f}%" for f in FIELDS]
                 + [f"{r['overall'] * 100:.1f}%", f"{r['exact'] * 100:.0f}%",
-                   f"{r['sec']:.2f}"])
+                   f"{r['sec']:.2f}",
+                   "-" if r["catch"] is None else f"{r['catch'] * 100:.0f}%",
+                   "-" if r["fp"] is None else f"{r['fp']}건"])
 
     if args.markdown:
         print("| " + " | ".join(headers) + " |")

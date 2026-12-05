@@ -37,12 +37,14 @@ sys.path.insert(0, str(ROOT))
 from extractors import get_extractor            # noqa: E402
 from fileio import load_pages_from_path          # noqa: E402
 from schema import Receipt                       # noqa: E402
+from validators import check as validate         # noqa: E402
 
 SAMPLES_DIR = ROOT / "samples"
 GT_PATH = SAMPLES_DIR / "ground_truth.json"
 RESULTS_DIR = ROOT / "eval" / "results"
 
-FIELDS = ["date", "vendor", "total", "tax", "currency", "account_category", "items_count"]
+FIELDS = ["date", "vendor", "total", "tax", "currency", "account_category",
+          "items_count", "items_sum"]
 
 
 # ──────────────────────────────────────────────────────────────
@@ -67,6 +69,11 @@ def num_close(a, b, tol: float = 1.0) -> bool:
     return abs(float(a) - float(b)) < tol
 
 
+def _sum_amounts(r: Receipt) -> float | None:
+    vals = [i.amount for i in r.items if i.amount is not None]
+    return sum(vals) if vals else None
+
+
 def score_one(pred: Receipt | None, gt: dict) -> dict[str, bool]:
     """필드별 맞음/틀림. 추출 자체가 실패하면 전부 틀림."""
     if pred is None:
@@ -81,6 +88,10 @@ def score_one(pred: Receipt | None, gt: dict) -> dict[str, bool]:
         "currency": (pred.currency or "") == (gt_r.currency or ""),
         "account_category": (pred.account_category or "") == (gt_r.account_category or ""),
         "items_count": len(pred.items) == len(gt_r.items),
+        # 항목 '금액'까지 맞는지. 7개 필드만 볼 때는 이 오류를 놓쳤다:
+        # 7b가 금액 칸(18,000)을 단가로 읽고 2x18,000=36,000 을 만들어도
+        # 날짜/거래처/총액/세액/통화/계정과목/항목수는 전부 정답이었다.
+        "items_sum": num_close(_sum_amounts(pred), _sum_amounts(gt_r), tol=1.0),
     }
 
 
@@ -109,12 +120,15 @@ def run_once(mode: str, overrides: dict, only: str | None = None,
         pages = load_pages_from_path(str(path))
         res = extractor.extract(pages[0])          # 샘플은 1쪽짜리
         marks = score_one(res.data, gt)
+        issues = validate(res.data)
         times.append(res.elapsed_sec)
 
         got = res.data
         per_file.append({
             "file": name,
             "ok": res.ok,
+            "n_issues": len(issues),
+            "issues": [str(i) for i in issues],
             "error": res.error,
             "elapsed_sec": round(res.elapsed_sec, 2),
             "marks": marks,
@@ -123,12 +137,19 @@ def run_once(mode: str, overrides: dict, only: str | None = None,
         })
         hit = sum(marks.values())
         wrong = [k for k, v in marks.items() if not v]
+        flag = f"  [검산 {len(issues)}건]" if issues else ""
         print(f"  {name:<18} {hit}/{len(FIELDS)} 정답"
               f"{'  (틀림: ' + ', '.join(wrong) + ')' if wrong else ''}"
-              f"   {res.elapsed_sec:.2f}s")
+              f"{flag}   {res.elapsed_sec:.2f}s")
 
     n = len(per_file) or 1
     by_field = {f: sum(1 for r in per_file if r["marks"][f]) / n for f in FIELDS}
+
+    # 검산 규칙이 실제 오류를 얼마나 잡아내는가
+    wrong = [r for r in per_file if r["accuracy"] < 1.0]
+    right = [r for r in per_file if r["accuracy"] == 1.0]
+    caught = sum(1 for r in wrong if r["n_issues"] > 0)
+    false_pos = sum(1 for r in right if r["n_issues"] > 0)
     return {
         "mode": mode,
         "model": extractor.model,
@@ -138,6 +159,11 @@ def run_once(mode: str, overrides: dict, only: str | None = None,
         "by_field": by_field,
         "exact_match_rate": sum(1 for r in per_file if r["accuracy"] == 1.0) / n,
         "avg_sec": statistics.mean(times) if times else 0.0,
+        "validator": {
+            "n_wrong": len(wrong), "n_caught": caught,
+            "recall": caught / len(wrong) if wrong else None,
+            "n_right": len(right), "n_false_positive": false_pos,
+        },
         "per_file": per_file,
     }
 
@@ -158,8 +184,16 @@ def print_report(runs: list[dict]) -> None:
     em = [r["exact_match_rate"] for r in runs]
     sec = [r["avg_sec"] for r in runs]
     print(f"{'전체 평균 정확도':<20}{statistics.mean(ov) * 100:>9.1f}%")
-    print(f"{'완벽 일치율':<20}{statistics.mean(em) * 100:>9.1f}%   (7필드 전부 맞은 비율)")
+    print(f"{'완벽 일치율':<20}{statistics.mean(em) * 100:>9.1f}%   "
+          f"({len(FIELDS)}필드 전부 맞은 비율)")
     print(f"{'파일당 평균 시간':<20}{statistics.mean(sec):>9.2f}초")
+    print("-" * 62)
+    v = runs[0]["validator"]
+    rec = f"{v['recall'] * 100:.0f}%" if v["recall"] is not None else "-"
+    print(f"{'검산 포착률':<20}{rec:>10}   "
+          f"(틀린 {v['n_wrong']}건 중 {v['n_caught']}건)")
+    print(f"{'검산 오탐':<20}{v['n_false_positive']:>10}건   "
+          f"(맞은 {v['n_right']}건 중)")
     print("=" * 62)
 
 
