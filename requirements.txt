@@ -1,0 +1,20 @@
+# 웹 화면
+streamlit>=1.40
+
+# 데이터 표 / CSV
+pandas>=2.2
+
+# 표준 데이터 형식 검증 (추출 결과가 약속된 모양인지 확인)
+pydantic>=2.9
+
+# 설정값(.env) 읽기
+python-dotenv>=1.0
+
+# 이미지 처리 + 샘플 영수증 생성
+pillow>=11.0
+
+# PDF -> 이미지 (외부 프로그램 설치 불필요. poppler 같은 거 안 깔아도 됨)
+pymupdf>=1.24
+
+# HTTP 호출 (Ollama / Claude API 연결용)
+requests>=2.32
