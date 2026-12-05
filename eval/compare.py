@@ -1,0 +1,82 @@
+r"""
+eval/compare.py — 저장된 측정 결과들을 나란히 비교한다.
+
+eval_extract.py --save 로 쌓아둔 JSON들을 읽어서
+"mock vs qwen2.5vl:3b vs qwen2.5vl:7b vs claude" 를 한 표로 보여준다.
+포트폴리오 README에 붙일 표를 그대로 뽑아낼 수 있다 (--markdown).
+
+실행:
+    .venv\Scripts\python eval\compare.py
+    .venv\Scripts\python eval\compare.py --markdown
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS_DIR = ROOT / "eval" / "results"
+FIELDS = ["date", "vendor", "total", "tax", "currency", "account_category", "items_count"]
+LABEL = {"date": "날짜", "vendor": "거래처", "total": "총액", "tax": "세액",
+         "currency": "통화", "account_category": "계정과목", "items_count": "항목수"}
+
+
+def load_all() -> list[dict]:
+    rows = []
+    for p in sorted(RESULTS_DIR.glob("*.json")):
+        with open(p, encoding="utf-8") as f:
+            payload = json.load(f)
+        runs = payload.get("runs", [])
+        if not runs:
+            continue
+        name = runs[0]["mode"] + (f":{runs[0]['model']}" if runs[0]["model"] else "")
+        rows.append({
+            "file": p.name,
+            "engine": name,
+            "n": runs[0]["n_files"],
+            "overall": statistics.mean(r["overall_accuracy"] for r in runs),
+            "exact": statistics.mean(r["exact_match_rate"] for r in runs),
+            "sec": statistics.mean(r["avg_sec"] for r in runs),
+            "by_field": {f: statistics.mean(r["by_field"][f] for r in runs) for f in FIELDS},
+        })
+    return rows
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--markdown", action="store_true", help="README에 붙일 표로 출력")
+    args = ap.parse_args()
+
+    rows = load_all()
+    if not rows:
+        print("비교할 결과가 없습니다. 먼저 측정하세요:\n"
+              "  .venv/Scripts/python eval/eval_extract.py --mode mock --save")
+        return
+
+    headers = ["엔진"] + [LABEL[f] for f in FIELDS] + ["전체", "완벽일치", "초/건"]
+
+    def cells(r: dict) -> list[str]:
+        return ([r["engine"]]
+                + [f"{r['by_field'][f] * 100:.0f}%" for f in FIELDS]
+                + [f"{r['overall'] * 100:.1f}%", f"{r['exact'] * 100:.0f}%",
+                   f"{r['sec']:.2f}"])
+
+    if args.markdown:
+        print("| " + " | ".join(headers) + " |")
+        print("|" + "---|" * len(headers))
+        for r in rows:
+            print("| " + " | ".join(cells(r)) + " |")
+    else:
+        widths = [max(len(headers[i]), *(len(cells(r)[i]) for r in rows)) + 2
+                  for i in range(len(headers))]
+        print("".join(h.ljust(w) for h, w in zip(headers, widths)))
+        print("-" * sum(widths))
+        for r in rows:
+            print("".join(c.ljust(w) for c, w in zip(cells(r), widths)))
+
+
+if __name__ == "__main__":
+    main()
