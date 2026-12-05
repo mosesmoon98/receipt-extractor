@@ -206,5 +206,287 @@
         "amount": 1.0
       }
     ]
+  },
+  "receipt_11.jpg": {
+    "date": "2025-07-21",
+    "vendor": "이마트 성수점",
+    "total": 53900,
+    "tax": 4900,
+    "currency": "KRW",
+    "account_category": "소모품비",
+    "items": [
+      {
+        "description": "종량제봉투 50L 20매",
+        "quantity": 2,
+        "unit_price": 12000,
+        "amount": 24000
+      },
+      {
+        "description": "청소용 세제",
+        "quantity": 5,
+        "unit_price": 5000,
+        "amount": 25000
+      }
+    ]
+  },
+  "receipt_12.jpg": {
+    "date": "2025-08-04",
+    "vendor": "WeWork Korea",
+    "total": 3300000,
+    "tax": 300000,
+    "currency": "KRW",
+    "account_category": "임차료",
+    "items": [
+      {
+        "description": "사무실 임대료 (8월) 12인실",
+        "quantity": 1,
+        "unit_price": 3000000,
+        "amount": 3000000
+      }
+    ]
+  },
+  "receipt_13.jpg": {
+    "date": "2025-08-12",
+    "vendor": "한우마을 삼성점",
+    "total": 264000,
+    "tax": 24000,
+    "currency": "KRW",
+    "account_category": "접대비",
+    "items": [
+      {
+        "description": "한우 등심 2인분",
+        "quantity": 4,
+        "unit_price": 55000,
+        "amount": 220000
+      },
+      {
+        "description": "된장찌개",
+        "quantity": 4,
+        "unit_price": 5000,
+        "amount": 20000
+      }
+    ]
+  },
+  "receipt_14.jpg": {
+    "date": "2025-08-28",
+    "vendor": "Figma, Inc.",
+    "total": 540.0,
+    "tax": 0,
+    "currency": "USD",
+    "account_category": "소프트웨어/구독",
+    "items": [
+      {
+        "description": "Figma Professional - Annual",
+        "quantity": 3,
+        "unit_price": 180.0,
+        "amount": 540.0
+      }
+    ]
+  },
+  "receipt_15.jpg": {
+    "date": "2025-09-02",
+    "vendor": "서울고속버스터미널",
+    "total": 46000,
+    "tax": 4182,
+    "currency": "KRW",
+    "account_category": "교통비",
+    "items": [
+      {
+        "description": "서울-대전 우등 왕복",
+        "quantity": 2,
+        "unit_price": 23000,
+        "amount": 46000
+      }
+    ]
+  },
+  "receipt_16.jpg": {
+    "date": "2025-09-15",
+    "vendor": "法律事務所 田中",
+    "total": 165000,
+    "tax": 15000,
+    "currency": "JPY",
+    "account_category": "지급수수료",
+    "items": [
+      {
+        "description": "商標登録 出願手数料",
+        "quantity": 1,
+        "unit_price": 150000,
+        "amount": 150000
+      }
+    ]
+  },
+  "receipt_17.jpg": {
+    "date": "2025-09-30",
+    "vendor": "Deutsche Messe AG",
+    "total": 2380.0,
+    "tax": 380.0,
+    "currency": "EUR",
+    "account_category": "광고선전비",
+    "items": [
+      {
+        "description": "Exhibition booth 12sqm",
+        "quantity": 1,
+        "unit_price": 1800.0,
+        "amount": 1800.0
+      },
+      {
+        "description": "Booth furniture package",
+        "quantity": 1,
+        "unit_price": 200.0,
+        "amount": 200.0
+      }
+    ]
+  },
+  "receipt_18.jpg": {
+    "date": "2025-10-06",
+    "vendor": "패스트캠퍼스",
+    "total": 495000,
+    "tax": 45000,
+    "currency": "KRW",
+    "account_category": "교육훈련비",
+    "items": [
+      {
+        "description": "데이터 분석 온라인 강의 (3개월)",
+        "quantity": 1,
+        "unit_price": 450000,
+        "amount": 450000
+      }
+    ]
+  },
+  "receipt_19.jpg": {
+    "date": "2025-10-19",
+    "vendor": "(주)오피스디포코리아",
+    "total": 187000,
+    "tax": 17000,
+    "currency": "KRW",
+    "account_category": "사무용품비",
+    "items": [
+      {
+        "description": "A4 복사용지 박스",
+        "quantity": 5,
+        "unit_price": 24000,
+        "amount": 120000
+      },
+      {
+        "description": "데스크 정리함",
+        "quantity": 4,
+        "unit_price": 8500,
+        "amount": 34000
+      },
+      {
+        "description": "포스트잇 세트",
+        "quantity": 4,
+        "unit_price": 4000,
+        "amount": 16000
+      }
+    ]
+  },
+  "receipt_20.jpg": {
+    "date": "2025-11-03",
+    "vendor": "Companies House",
+    "total": 150.0,
+    "tax": 0,
+    "currency": "GBP",
+    "account_category": "지급수수료",
+    "items": [
+      {
+        "description": "Annual confirmation statement fee",
+        "quantity": 1,
+        "unit_price": 150.0,
+        "amount": 150.0
+      }
+    ]
+  },
+  "receipt_21.jpg": {
+    "date": "2025-11-11",
+    "vendor": "CU 역삼역점",
+    "total": 12800,
+    "tax": 1163,
+    "currency": "KRW",
+    "account_category": "식비",
+    "items": [
+      {
+        "description": "샌드위치",
+        "quantity": 2,
+        "unit_price": 4400,
+        "amount": 8800
+      },
+      {
+        "description": "아메리카노",
+        "quantity": 2,
+        "unit_price": 2000,
+        "amount": 4000
+      }
+    ]
+  },
+  "receipt_22.jpg": {
+    "date": "2025-11-20",
+    "vendor": "주식회사 엘지유플러스",
+    "total": 319000,
+    "tax": 29000,
+    "currency": "KRW",
+    "account_category": "통신비",
+    "items": [
+      {
+        "description": "법인 휴대폰 요금 (11월) 10회선",
+        "quantity": 10,
+        "unit_price": 29000,
+        "amount": 290000
+      }
+    ]
+  },
+  "invoice_23.jpg": {
+    "date": "2025-11-28",
+    "vendor": "Dell Technologies Korea",
+    "total": 4785000,
+    "tax": 435000,
+    "currency": "KRW",
+    "account_category": "IT장비",
+    "items": [
+      {
+        "description": "Latitude 5550 노트북",
+        "quantity": 3,
+        "unit_price": 1400000,
+        "amount": 4200000
+      },
+      {
+        "description": "노트북 도킹 스테이션",
+        "quantity": 3,
+        "unit_price": 50000,
+        "amount": 150000
+      }
+    ]
+  },
+  "invoice_24.jpg": {
+    "date": "2025-12-01",
+    "vendor": "GitHub, Inc.",
+    "total": 252.0,
+    "tax": 0,
+    "currency": "USD",
+    "account_category": "소프트웨어/구독",
+    "items": [
+      {
+        "description": "GitHub Team - 12 seats (annual)",
+        "quantity": 12,
+        "unit_price": 21.0,
+        "amount": 252.0
+      }
+    ]
+  },
+  "receipt_25.jpg": {
+    "date": "2025-12-03",
+    "vendor": "하나로마트 양재점",
+    "total": 38500,
+    "tax": 0,
+    "currency": "KRW",
+    "account_category": "기타",
+    "items": [
+      {
+        "description": "명절 과일 선물세트",
+        "quantity": 1,
+        "unit_price": 38500,
+        "amount": 38500
+      }
+    ]
   }
 }

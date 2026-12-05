@@ -40,10 +40,24 @@ FONT_CANDIDATES = [
 ]
 
 
-def font(size: int, bold: bool = False):
-    paths = FONT_CANDIDATES[:]
+# 일본어 한자(録, 数 등)는 맑은 고딕에 글리프가 없어 □ 로 깨진다.
+# 그래서 일본어가 섞인 문자열은 일본어 폰트로 그린다.
+JP_FONTS = [r"C:\Windows\Fonts\YuGothM.ttc", r"C:\Windows\Fonts\msgothic.ttc"]
+JP_RANGES = ((0x3040, 0x30FF),      # 히라가나 / 가타카나
+             (0x4E00, 0x9FFF))      # 한자 (한국어 한자와 겹치지만 일본어 폰트가 더 넓다)
+
+
+def has_jp(text: str) -> bool:
+    return any(any(lo <= ord(c) <= hi for lo, hi in JP_RANGES) for c in text)
+
+
+def font(size: int, bold: bool = False, jp: bool = False):
+    paths = []
+    if jp:
+        paths += JP_FONTS
     if bold:
-        paths.insert(0, r"C:\Windows\Fonts\malgunbd.ttf")
+        paths.append(r"C:\Windows\Fonts\malgunbd.ttf")
+    paths += FONT_CANDIDATES
     for p in paths:
         if os.path.exists(p):
             try:
@@ -51,6 +65,11 @@ def font(size: int, bold: bool = False):
             except OSError:
                 continue
     return ImageFont.load_default(size)
+
+
+def pick(size: int, text: str, bold: bool = False):
+    """글자 내용을 보고 알맞은 폰트를 고른다."""
+    return font(size, bold=bold, jp=has_jp(text))
 
 
 # ──────────────────────────────────────────────────────────────
@@ -140,8 +159,11 @@ def trim(img: Image.Image, margin: int = 36) -> Image.Image:
     return img.crop((0, 0, img.width, bottom))
 
 
+NO_DECIMAL = {"KRW", "JPY"}   # 엔화도 소수점을 쓰지 않는다
+
+
 def money(v: float, cur: str) -> str:
-    if cur == "KRW":
+    if cur in NO_DECIMAL:
         return f"{int(round(v)):,}"
     return f"{v:,.2f}"
 
@@ -154,7 +176,8 @@ def draw_store(gt: dict) -> Image.Image:
     f_big, f, f_s = font(40, True), font(25), font(21)
     y = 60
 
-    d.text((W // 2, y), gt["vendor"], font=f_big, fill=INK, anchor="mm"); y += 56
+    d.text((W // 2, y), gt["vendor"], font=pick(40, gt["vendor"], bold=True),
+           fill=INK, anchor="mm"); y += 56
     d.text((W // 2, y), "사업자등록번호 123-45-67890", font=f_s, fill=GRAY, anchor="mm"); y += 32
     d.text((W // 2, y), "TEL 02-555-0100", font=f_s, fill=GRAY, anchor="mm"); y += 46
     d.text((W // 2, y), "- - - - - - 영   수   증 - - - - - -", font=f, fill=INK, anchor="mm"); y += 50
@@ -168,7 +191,8 @@ def draw_store(gt: dict) -> Image.Image:
     d.text((W - 60, y), "금액", font=f_s, fill=GRAY, anchor="ra"); y += 34
 
     for it in gt["items"]:
-        d.text((60, y), it["description"][:26], font=f_s, fill=INK)
+        desc = it["description"][:26]
+        d.text((60, y), desc, font=pick(21, desc), fill=INK)
         d.text((440, y), str(int(it["quantity"])), font=f_s, fill=INK, anchor="ma")
         d.text((W - 60, y), money(it["amount"], cur), font=f_s, fill=INK, anchor="ra")
         y += 34
@@ -202,7 +226,7 @@ def draw_invoice(gt: dict) -> Image.Image:
     d.rectangle([(0, 0), (W, 10)], fill=(31, 59, 95))
     y = 54
     d.text((50, y), "INVOICE", font=f_t, fill=(31, 59, 95)); y += 64
-    d.text((50, y), gt["vendor"], font=f_h, fill=INK); y += 32
+    d.text((50, y), gt["vendor"], font=pick(24, gt["vendor"], bold=True), fill=INK); y += 32
     d.text((50, y), "One Market Street, Suite 300", font=f_s, fill=GRAY); y += 26
     d.text((50, y), "billing@example.com", font=f_s, fill=GRAY)
 
@@ -219,17 +243,18 @@ def draw_invoice(gt: dict) -> Image.Image:
     # 표 머리
     d.rectangle([(50, y), (W - 50, y + 40)], fill=(31, 59, 95))
     d.text((64, y + 10), "DESCRIPTION", font=f_s, fill=(255, 255, 255))
-    d.text((470, y + 10), "QTY", font=f_s, fill=(255, 255, 255), anchor="ma")
-    d.text((560, y + 10), "UNIT", font=f_s, fill=(255, 255, 255), anchor="ma")
+    d.text((430, y + 10), "QTY", font=f_s, fill=(255, 255, 255), anchor="ma")
+    d.text((568, y + 10), "UNIT", font=f_s, fill=(255, 255, 255), anchor="ra")
     d.text((W - 64, y + 10), "AMOUNT", font=f_s, fill=(255, 255, 255), anchor="ra")
     y += 40
 
     for i, it in enumerate(gt["items"]):
         if i % 2 == 0:
             d.rectangle([(50, y), (W - 50, y + 38)], fill=(246, 248, 251))
-        d.text((64, y + 9), it["description"][:30], font=f_s, fill=INK)
-        d.text((470, y + 9), str(int(it["quantity"])), font=f_s, fill=INK, anchor="ma")
-        d.text((560, y + 9), money(it["unit_price"], cur), font=f_s, fill=INK, anchor="ma")
+        desc = it["description"][:30]
+        d.text((64, y + 9), desc, font=pick(19, desc), fill=INK)
+        d.text((430, y + 9), str(int(it["quantity"])), font=f_s, fill=INK, anchor="ma")
+        d.text((568, y + 9), money(it["unit_price"], cur), font=f_s, fill=INK, anchor="ra")
         d.text((W - 64, y + 9), money(it["amount"], cur), font=f_s, fill=INK, anchor="ra")
         y += 38
     d.line([(50, y), (W - 50, y)], fill=(200, 205, 212), width=1); y += 26
@@ -249,6 +274,110 @@ def draw_invoice(gt: dict) -> Image.Image:
            font=f_s, fill=GRAY)
     return img
 
+
+# ── 확장 샘플 (11~30) ────────────────────────────────────────
+# 다양성을 '의도적으로' 설계한다. 그냥 수만 늘리면 같은 함정만 반복 측정된다.
+#   - 통화 5종 (KRW/USD/EUR/JPY/GBP)  -> 통화 인식과 소수점 처리
+#   - 세금 포함 / 별도 / 면세(0) 섞음 -> 검산 규칙이 둘 다 인정하는지
+#   - 항목 1~5줄                      -> 긴 표에서 줄을 빠뜨리는지
+#   - 계정과목 12종 모두 1회 이상 등장 -> 특정 분류만 잘하는 편식 탐지
+#   - 거래처명에 지점/법인격/영문 혼용 -> 이름 정규화가 과하거나 모자라지 않은지
+SAMPLES += [
+    ("receipt_11.png", "store", {
+        "date": "2025-07-21", "vendor": "이마트 성수점", "total": 53900, "tax": 4900,
+        "currency": "KRW", "account_category": "소모품비",
+        "items": [{"description": "종량제봉투 50L 20매", "quantity": 2, "unit_price": 12000, "amount": 24000},
+                  {"description": "청소용 세제", "quantity": 5, "unit_price": 5000, "amount": 25000}],
+    }),
+    ("receipt_12.png", "invoice", {
+        "date": "2025-08-04", "vendor": "WeWork Korea", "total": 3300000, "tax": 300000,
+        "currency": "KRW", "account_category": "임차료",
+        "items": [{"description": "사무실 임대료 (8월) 12인실", "quantity": 1,
+                   "unit_price": 3000000, "amount": 3000000}],
+    }),
+    ("receipt_13.png", "store", {
+        "date": "2025-08-12", "vendor": "한우마을 삼성점", "total": 264000, "tax": 24000,
+        "currency": "KRW", "account_category": "접대비",
+        "items": [{"description": "한우 등심 2인분", "quantity": 4, "unit_price": 55000, "amount": 220000},
+                  {"description": "된장찌개", "quantity": 4, "unit_price": 5000, "amount": 20000}],
+    }),
+    ("receipt_14.png", "invoice", {
+        "date": "2025-08-28", "vendor": "Figma, Inc.", "total": 540.00, "tax": 0,
+        "currency": "USD", "account_category": "소프트웨어/구독",
+        "items": [{"description": "Figma Professional - Annual", "quantity": 3,
+                   "unit_price": 180.00, "amount": 540.00}],
+    }),
+    ("receipt_15.png", "store", {
+        "date": "2025-09-02", "vendor": "서울고속버스터미널", "total": 46000, "tax": 4182,
+        "currency": "KRW", "account_category": "교통비",
+        "items": [{"description": "서울-대전 우등 왕복", "quantity": 2, "unit_price": 23000, "amount": 46000}],
+    }),
+    ("receipt_16.png", "invoice", {
+        "date": "2025-09-15", "vendor": "法律事務所 田中", "total": 165000, "tax": 15000,
+        "currency": "JPY", "account_category": "지급수수료",
+        "items": [{"description": "商標登録 出願手数料", "quantity": 1,
+                   "unit_price": 150000, "amount": 150000}],
+    }),
+    ("receipt_17.png", "invoice", {
+        "date": "2025-09-30", "vendor": "Deutsche Messe AG", "total": 2380.00, "tax": 380.00,
+        "currency": "EUR", "account_category": "광고선전비",
+        "items": [{"description": "Exhibition booth 12sqm", "quantity": 1,
+                   "unit_price": 1800.00, "amount": 1800.00},
+                  {"description": "Booth furniture package", "quantity": 1,
+                   "unit_price": 200.00, "amount": 200.00}],
+    }),
+    ("receipt_18.png", "store", {
+        "date": "2025-10-06", "vendor": "패스트캠퍼스", "total": 495000, "tax": 45000,
+        "currency": "KRW", "account_category": "교육훈련비",
+        "items": [{"description": "데이터 분석 온라인 강의 (3개월)", "quantity": 1,
+                   "unit_price": 450000, "amount": 450000}],
+    }),
+    ("receipt_19.png", "invoice", {
+        "date": "2025-10-19", "vendor": "(주)오피스디포코리아", "total": 187000, "tax": 17000,
+        "currency": "KRW", "account_category": "사무용품비",
+        "items": [{"description": "A4 복사용지 박스", "quantity": 5, "unit_price": 24000, "amount": 120000},
+                  {"description": "데스크 정리함", "quantity": 4, "unit_price": 8500, "amount": 34000},
+                  {"description": "포스트잇 세트", "quantity": 4, "unit_price": 4000, "amount": 16000}],
+    }),
+    ("receipt_20.png", "invoice", {
+        "date": "2025-11-03", "vendor": "Companies House", "total": 150.00, "tax": 0,
+        "currency": "GBP", "account_category": "지급수수료",
+        "items": [{"description": "Annual confirmation statement fee", "quantity": 1,
+                   "unit_price": 150.00, "amount": 150.00}],
+    }),
+    ("receipt_21.png", "store", {
+        "date": "2025-11-11", "vendor": "CU 역삼역점", "total": 12800, "tax": 1163,
+        "currency": "KRW", "account_category": "식비",
+        "items": [{"description": "샌드위치", "quantity": 2, "unit_price": 4400, "amount": 8800},
+                  {"description": "아메리카노", "quantity": 2, "unit_price": 2000, "amount": 4000}],
+    }),
+    ("receipt_22.png", "invoice", {
+        "date": "2025-11-20", "vendor": "주식회사 엘지유플러스", "total": 319000, "tax": 29000,
+        "currency": "KRW", "account_category": "통신비",
+        "items": [{"description": "법인 휴대폰 요금 (11월) 10회선", "quantity": 10,
+                   "unit_price": 29000, "amount": 290000}],
+    }),
+    ("invoice_23.pdf", "invoice", {
+        "date": "2025-11-28", "vendor": "Dell Technologies Korea", "total": 4785000, "tax": 435000,
+        "currency": "KRW", "account_category": "IT장비",
+        "items": [{"description": "Latitude 5550 노트북", "quantity": 3,
+                   "unit_price": 1400000, "amount": 4200000},
+                  {"description": "노트북 도킹 스테이션", "quantity": 3,
+                   "unit_price": 50000, "amount": 150000}],
+    }),
+    ("invoice_24.pdf", "invoice", {
+        "date": "2025-12-01", "vendor": "GitHub, Inc.", "total": 252.00, "tax": 0,
+        "currency": "USD", "account_category": "소프트웨어/구독",
+        "items": [{"description": "GitHub Team - 12 seats (annual)", "quantity": 12,
+                   "unit_price": 21.00, "amount": 252.00}],
+    }),
+    ("receipt_25.png", "store", {
+        "date": "2025-12-03", "vendor": "하나로마트 양재점", "total": 38500, "tax": 0,
+        "currency": "KRW", "account_category": "기타",
+        "items": [{"description": "명절 과일 선물세트", "quantity": 1,
+                   "unit_price": 38500, "amount": 38500}],
+    }),
+]
 
 def main() -> None:
     truth: dict[str, dict] = {}
