@@ -22,3 +22,6 @@ eval/results/
 Thumbs.db
 .vscode/
 .idea/
+
+# 개인 발표 대본 (저장소에 올리지 않음)
+.local/
