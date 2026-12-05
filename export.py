@@ -16,17 +16,23 @@ from __future__ import annotations
 
 import pandas as pd
 
+import validators
 from schema import ExtractionResult
 
-COLUMNS = ["파일", "쪽", "날짜", "거래처", "총액", "세액", "통화",
+COLUMNS = ["검산", "파일", "쪽", "날짜", "거래처", "총액", "세액", "통화",
            "계정과목", "항목", "확신도", "엔진", "처리초", "상태"]
 
 # 사용자가 표에서 직접 못 고치게 할 칸 (기계가 기록한 사실이므로)
-READONLY = ["파일", "쪽", "확신도", "엔진", "처리초", "상태"]
+READONLY = ["검산", "파일", "쪽", "확신도", "엔진", "처리초", "상태"]
 
 
 def results_to_df(results: list[ExtractionResult]) -> pd.DataFrame:
-    rows = [r.to_row() for r in results]
+    """결과 목록 -> 표. 각 행마다 검산(validators)을 돌려 첫 칸에 요약을 넣는다."""
+    rows = []
+    for r in results:
+        row = r.to_row()
+        row["검산"] = validators.summarize(validators.check(r.data))
+        rows.append(row)
     df = pd.DataFrame(rows, columns=COLUMNS) if rows else pd.DataFrame(columns=COLUMNS)
     return df
 
@@ -35,6 +41,16 @@ def df_to_csv_bytes(df: pd.DataFrame, excel_friendly: bool = True) -> bytes:
     """DataFrame -> CSV 바이트. Streamlit download_button 에 바로 넘긴다."""
     enc = "utf-8-sig" if excel_friendly else "utf-8"
     return df.to_csv(index=False).encode(enc)
+
+
+def count_flagged(results: list[ExtractionResult]) -> tuple[int, list[tuple[str, list]]]:
+    """검산에 걸린 건수와 상세 목록. 화면 위쪽 경고와 펼침 목록에 쓴다."""
+    flagged = []
+    for r in results:
+        issues = validators.check(r.data)
+        if issues:
+            flagged.append((f"{r.source_file} (p{r.page})", issues))
+    return len(flagged), flagged
 
 
 def summarize(df: pd.DataFrame) -> dict:

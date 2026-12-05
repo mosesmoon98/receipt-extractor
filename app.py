@@ -20,7 +20,8 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
-from export import READONLY, df_to_csv_bytes, results_to_df, summarize
+from export import (READONLY, count_flagged, df_to_csv_bytes,
+                    results_to_df, summarize)
 from extractors import MODES, current_mode, get_extractor
 from fileio import SUPPORTED_EXTS, load_pages
 from schema import ACCOUNT_CATEGORIES, CURRENCIES
@@ -156,6 +157,20 @@ if df is not None and not df.empty:
     for i, (cur, amt) in enumerate(s["통화별합계"].items()):
         cols[3 + i].metric(f"합계 ({cur})", f"{amt:,.2f}".rstrip("0").rstrip("."))
 
+    # ── 검산 결과 ──────────────────────────────────────────────
+    n_flag, flagged = count_flagged(st.session_state.results)
+    if n_flag:
+        st.warning(
+            f"**검산에서 {n_flag}건이 걸렸습니다.** AI가 읽은 숫자를 산수로 다시 "
+            f"확인한 결과입니다 — 이 건들부터 검수하세요.")
+        with st.expander(f"🧮 검산 상세 {n_flag}건 보기", expanded=True):
+            for label, issues in flagged:
+                st.markdown(f"**{label}**")
+                for i in issues:
+                    st.markdown(f"- {i}")
+    else:
+        st.success("검산 통과 — 항목 합계와 총액이 모두 맞습니다.")
+
     failed = df[~df["상태"].astype(str).str.startswith("성공")]
     if not failed.empty:
         with st.expander(f"⚠️ 실패 {len(failed)}건 보기"):
@@ -168,6 +183,9 @@ if df is not None and not df.empty:
         num_rows="dynamic",
         key="editor",
         column_config={
+            "검산": st.column_config.TextColumn(
+                "검산", width="medium",
+                help="항목 합계 + 세액 = 총액 인지 산수로 확인한 결과"),
             "총액": st.column_config.NumberColumn("총액", format="%.2f"),
             "세액": st.column_config.NumberColumn("세액", format="%.2f"),
             "확신도": st.column_config.ProgressColumn("확신도", min_value=0.0,
